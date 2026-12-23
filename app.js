@@ -95,7 +95,7 @@ function editor() {
       <div class="properties">
         <label>物件名<input data-prop="title" maxlength="32" value="${e(q.title)}" placeholder="物件名を入力" autocomplete="off"></label>
         <label>建物種類<span class="select"><select data-prop="type"><option value="">選択</option>${types.map(t=>`<option ${q.type===t?'selected':''}>${t}</option>`).join('')}</select>${icon('down')}</span></label>
-        <label>施工日<span class="date">${icon('calendar')}<input aria-label="施工日" data-prop="scheduled" type="date" min="2000-01-01" max="2099-12-31" value="${e(q.scheduled)}"></span></label>
+        <label>施工日<span class="date"><span id="dateText">${dateJP(q.scheduled)}</span>${icon('calendar')}<input aria-label="施工日" data-prop="scheduled" type="date" min="2000-01-01" max="2099-12-31" value="${e(q.scheduled)}"></span></label>
       </div>
       <details id="contact" ${contactOpen?'open':''}><summary>${icon('down')}所在地・連絡先</summary>
         <div class="properties">${[['address','所在地',44,'text'],['tel','電話番号',18,'tel'],['email','メールアドレス',48,'email']].map(([k,label,max,t])=>`<label>${label}<input type="${t}" data-prop="${k}" value="${e(q[k])}" maxlength="${max}" placeholder="任意" autocomplete="off"></label>`).join('')}</div>
@@ -117,7 +117,7 @@ function editor() {
    </aside>
   </div>`;
   dock.innerHTML=`<div class="bottom"><div>税込合計<strong data-sum="total"></strong></div>${buttonPreview()}</div>`;
-  $('#contact').ontoggle=ev=>contactOpen=ev.target.open;
+  $('#contact').ontoggle=ev=>{ if(ev.target.isConnected) contactOpen=ev.target.open; };
   renderRows(); renderFees(); refresh();
 }
 function totals() {
@@ -210,7 +210,7 @@ function chooseFees(){
      const old=q.fees.find(x=>x.id===f.id);
      return `<label><input type="checkbox" name="fees" value="${f.id}" ${old?'checked':''}><span>${e((old||f).name)}</span><b>${yen((old||f).price)}</b></label>`;
    }).join('')||'諸経費マスターに項目を登録してください。'}</div>
-   <div class="foot"><span></span><button class="primary">選択を反映</button></div></form>`);
+   <div class="foot"><span role="status"></span><button class="primary">選択を反映</button></div></form>`);
   $('#chooseFees').onsubmit=ev=>{
     ev.preventDefault();
     const ids=new FormData(ev.target).getAll('fees');
@@ -290,7 +290,12 @@ function manage(i) {
 }
 function paper() {
   const t=sum(q);
-  const date=d=>d?new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{dateStyle:'long',timeZone:'Asia/Tokyo'}).format(new Date(d+'T00:00:00Z')):'未定';
+  const date=d=>{
+    if(!d) return '未定';
+    const fmt=new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{era:'long',year:'numeric',month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'});
+    const parts=Object.fromEntries(fmt.formatToParts(new Date(d+'T00:00:00Z')).map(x=>[x.type,x.value]));
+    return parts.era+parts.year+'年'+parts.month+'月'+parts.day+'日';
+  };
   const rows=Array.from({length:15},(_,i)=>{
     const r=q.rows[i];
     const cells=r?[r.place,r.material,r.w,r.h,r.count,fmt(amount(r).area),yen(r.rate),yen(amount(r).cost)]:Array(8).fill('');
@@ -323,9 +328,10 @@ function scalePaper(){
   fitPage(sheet);
   const viewport=frame.parentElement;
   const style=getComputedStyle(viewport);
-  const maxHeight=parseFloat(style.maxHeight)-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-2;
+  const maxHeight=Math.max(210,(parseFloat(style.maxHeight)||window.innerHeight)-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-2);
   const maxWidth=viewport.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-1;
-  const s=zoom?1:Math.min(1,maxWidth/sheet.offsetWidth,maxHeight/sheet.offsetHeight);
+  const fit=Math.min(1,maxWidth/sheet.offsetWidth,maxHeight/sheet.offsetHeight);
+  const s=zoom?Math.max(1,fit*1.3):fit;
   sheet.style.transform='scale('+s+')';
   frame.style.width=Math.ceil(sheet.offsetWidth*s)+'px';
   frame.style.height=Math.ceil(sheet.offsetHeight*s)+'px';
@@ -374,7 +380,10 @@ function processField(target) {
     if(num==='price')return;
     if(num==='fee')q.fees[i].price=target.value;
     else q.rows[activeRow][num]=target.value;
-  } else if(prop) q[prop]=target.value;
+  } else if(prop) {
+    q[prop]=target.value;
+    if(prop==='scheduled') $('#dateText').textContent=dateJP(q.scheduled);
+  }
   else if(row==='place') q.rows[activeRow].place=target.value;
   else if(row==='product') {
     const p=db.products.find(x=>x.id===target.value);

@@ -294,3 +294,13 @@ dialog::backdrop{background:#092e38a1}
 .logins .brand{justify-content:center;margin:6px auto 18px}
 .logins button,.loginDemo{margin-top:17px;width:100%}
 @media(max-width:740px){input[type=date],.properties input,.properties select{font-size:16px}}
+
+.date{margin-top:6px;display:flex;align-items:center;position:relative;height:46px;border:1px solid #cdd9dc;border-radius:8px;padding-inline:11px;font-weight:450;color:var(--ink);font-size:16px}
+.date input{position:absolute;inset:0;background:transparent;padding:0;margin:0;opacity:0;height:100%;cursor:pointer}
+.date:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px #00987719}
+@media(max-width:365px){.date{font-size:15px;padding-inline:6px}}
+@media(max-width:740px){
+ input,textarea,select,summary,button{scroll-margin-bottom:104px}
+ .lineName b{overflow-wrap:anywhere}
+}
+@media print{#toast{display:none}}

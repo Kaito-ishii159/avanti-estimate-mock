@@ -18,4 +18,8 @@ iPhoneでの現場採寸から、見積書の確認・印刷までを試すた�
 
 ## 開発
 
-ビルド不要です。リポジトリのルートで `python3 -m http.server 8000` を実行し、ローカルのポート8000を開きます。GitHub Pagesの配信元は main の / (root) を想定しています。
+ビルド不要です。リポジトリのルートで `python3 -m http.server 8000` を実行し、ローカルのポート8000を開きます。GitHub Pagesの配信元は gh-pages の / (root) です。公開時は検証済みの main と同じコミットへ gh-pages を早送りしてください。
+
+- [公開デモ](https://kaito-ishii159.github.io/avanti-estimate-mock/)
+- [PCからスマホの幅で試す](https://kaito-ishii159.github.io/avanti-estimate-mock/tests/layout.html)
+- 単体テストは Node.js 22以降で `node --test tests/*.cjs` を実行します。

@@ -48,3 +48,6 @@
 }
 .pageContent{transform-origin:top center}
 @media screen{#output{display:block;position:absolute;left:-9999px;top:0;visibility:hidden}}
+.paperFrame{overflow:hidden;box-shadow:0 1px 6px #143a4122}
+.paperView{max-height:calc(90vh - 142px);max-height:calc(90dvh - 142px)}
+@media print{.sheet{overflow:hidden}}

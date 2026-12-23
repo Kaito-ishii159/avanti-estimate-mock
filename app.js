@@ -290,7 +290,7 @@ function manage(i) {
 }
 function paper() {
   const t=sum(q);
-  const date=d=>d?new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{era:'long',year:'numeric',month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'}).format(new Date(d+'T00:00:00Z')):'未定';
+  const date=d=>d?new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{dateStyle:'long',timeZone:'Asia/Tokyo'}).format(new Date(d+'T00:00:00Z')):'未定';
   const rows=Array.from({length:15},(_,i)=>{
     const r=q.rows[i];
     const cells=r?[r.place,r.material,r.w,r.h,r.count,fmt(amount(r).area),yen(r.rate),yen(amount(r).cost)]:Array(8).fill('');
@@ -321,9 +321,15 @@ function scalePaper(){
   const frame=$('.paperFrame'); if(!frame)return;
   const sheet=frame.querySelector('.sheet');
   fitPage(sheet);
-  const s=zoom?1:Math.min(1,frame.clientWidth/sheet.offsetWidth);
+  const viewport=frame.parentElement;
+  const style=getComputedStyle(viewport);
+  const maxHeight=parseFloat(style.maxHeight)-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-2;
+  const maxWidth=viewport.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-1;
+  const s=zoom?1:Math.min(1,maxWidth/sheet.offsetWidth,maxHeight/sheet.offsetHeight);
   sheet.style.transform='scale('+s+')';
+  frame.style.width=Math.ceil(sheet.offsetWidth*s)+'px';
   frame.style.height=Math.ceil(sheet.offsetHeight*s)+'px';
+  viewport.scrollTo(0,0);
 }
 function preview(){
   if(!validate()) return;
@@ -344,9 +350,22 @@ function profile() {
     <b>利用者の切り替え</b>
     <p class="hint">ログイン後の操作を試せます。デモでは認証や別端末へのデータ共有は行いません。</p>
     ${['現場担当','管理者'].map((name,i)=>action('role',name+(name===db.role?icon('check'):''),'user','entry',`data-i="${i}"`)).join('')}
+    ${action('loginDemo','ログイン画面を試す','user','loginDemo')}
     <p class="hint">入力した情報はこのブラウザに保存されます。実際の個人情報は入力しないでください。</p>
     ${action('reset','デモを初期状態に戻す','reset','clean dangerText')}
   </div>`);
+}
+function loginDemo() {
+  show('ログイン画面の見本',`<div class="pad logins">
+    <div class="brand"><img src="./mark.svg" width="34" alt="">AVANTI</div>
+    <p class="hint">デモ専用の利用者を選択してください。実際の認証情報は不要です。</p>
+    <label>ユーザーID<span class="select"><select id="demoUser">
+      <option value="現場担当">staff01（現場担当）</option>
+      <option value="管理者">admin01（管理者）</option></select>${icon('down')}</span></label>
+    <label>パスワード<input readonly value="●●●●●●●●" aria-label="デモ用パスワード" autocomplete="off"></label>
+    ${action('demoEnter','デモでログイン','','primary')}
+  </div>`);
+  $('#demoUser').value=db.role;
 }
 function processField(target) {
   const {prop,num,row,i}=target.dataset;
@@ -376,7 +395,13 @@ document.addEventListener('click',ev=>{
     case 'edit':case 'list':case 'master':view(op);break;
     case 'save':save();break;
     case 'new':use(blank());break;
-    case 'row':reveal(activeRow===i?-1:i);break;
+    case 'row':{
+      const oldTop=b.getBoundingClientRect().top;
+      reveal(activeRow===i?-1:i);
+      const nextTop=$('#line'+i).getBoundingClientRect().top;
+      if(nextTop<0) window.scrollBy(0,nextTop-Math.min(oldTop,18));
+      break;
+    }
     case 'plus':case 'minus':{
       const r=q.rows[activeRow];
       r.count=Math.max(1,Math.min(99,Number(r.count)+(op==='plus'?1:-1)));
@@ -408,6 +433,8 @@ document.addEventListener('click',ev=>{
     case 'zoom':zoom=!zoom;b.innerHTML=zoom?icon('minus')+'全体':icon('plus')+'拡大';scalePaper();break;
     case 'print':preparePrint();window.print();break;
     case 'profile':profile();break;
+    case 'loginDemo':loginDemo();break;
+    case 'demoEnter':db.role=$('#demoUser').value;persist();modal.close();view(db.role==='管理者'?'list':'edit');toast(db.role+'でデモを開始しました');break;
     case 'role':db.role=['現場担当','管理者'][i];persist();modal.close();header();toast(db.role+'に切り替えました');break;
     case 'reset':ask('デモを初期化','このブラウザで作成した見積やマスターを消去し、初期のサンプルに戻しますか？','初期化',()=>{
       db=initial();q=db.current;activeRow=0;contactOpen=false;catalog='products';persist();view('edit');

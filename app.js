@@ -57,7 +57,6 @@ function mark() {
 function header() {
   const tabs=[['edit','見積作成','edit'],['list','見積一覧','list'],['master','マスター管理','layers']];
   $('#header').innerHTML=`<div class="bar wrap">
-    <a href="#edit" data-do="edit" class="brand"><img src="./mark.svg" width="37" height="34" alt="">AVANTI</a>
     <nav>${tabs.map(([op,label,ic])=>action(op,label,ic,page===op?'chosen':'',page===op?'aria-current="page"':'')).join('')}</nav>
     <button class="profile" data-do="profile"><span class="demo">デモ</span><span class="avatar">${icon('user')}</span>${db.role}${icon('down')}</button>
   </div>`;

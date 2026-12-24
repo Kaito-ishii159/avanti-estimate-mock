@@ -21,7 +21,7 @@ button:disabled{opacity:.4;cursor:default}
 .wrap{width:min(1160px,92%);margin:auto}
 header{background:white;border-bottom:1px solid var(--line)}
 .bar,nav{display:flex;align-items:center}
-.bar{height:74px;gap:clamp(36px,6vw,94px)}
+.bar{height:64px;gap:20px}
 .brand{font-family:Arial,sans-serif;font-size:23px;font-weight:800;gap:8px;letter-spacing:.045em;text-decoration:none;color:#103a37}
 nav{height:100%;gap:36px}
 nav button{height:100%;color:#596b72;border-radius:0;position:relative;padding-inline:3px;font-size:15px;white-space:nowrap}
@@ -93,10 +93,9 @@ details label:first-child{grid-column:1/-1}
 .lineTotal span+span strong{color:var(--teal);font-size:20px}
 .dashed{border:1px dashed #84bdb4;background:#f9fdfc;width:100%;color:var(--teal);min-height:48px}
 aside{position:sticky;top:20px}
-.totalCard{padding:0;overflow:hidden;border:0;box-shadow:0 1px 5px #1329290a,0 0 0 1px var(--line)}
-.grand{background:url(./building.svg) right bottom/auto 100% no-repeat,linear-gradient(110deg,#064d46,#096a59);color:white;display:grid;gap:7px;padding:26px var(--pad) 27px;font-size:14px;font-weight:500;letter-spacing:.04em}
-.grand strong{font:bold clamp(30px,2.8vw,40px)/1.2 Arial,sans-serif;letter-spacing:.012em;text-shadow:0 1px 6px #00483e;overflow-wrap:anywhere}
-.totals{padding:0 var(--pad) 13px}
+.totalCard{padding-block:0 13px}
+.grand{display:grid;gap:4px;padding-block:20px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;color:#415359}
+.grand strong{font:700 clamp(28px,2.6vw,36px)/1.2 Arial,sans-serif;color:#006654;overflow-wrap:anywhere}
 .metrics{display:grid;grid-template-columns:1fr 1.2fr;padding:21px 0;border-bottom:1px solid var(--line);margin-bottom:13px}
 .metrics>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px;color:var(--muted)}
 .metrics>div+div{border-left:1px solid var(--line);padding-left:22px}
@@ -167,11 +166,8 @@ dialog::backdrop{background:#092e38a1}
 @media(max-width:920px){
  .layout{grid-template-columns:100%}
  .wrap{max-width:760px}
- .bar{gap:29px}
  nav{gap:23px}
  nav button{font-size:14px}
- .demo{display:none}
- .grand{background-size:auto 110%,100%}
  aside{position:static}
  .metrics>div+div{padding-left:24px}
  .lineBody{grid-template-columns:minmax(0,2fr) minmax(150px,1fr)}
@@ -179,15 +175,15 @@ dialog::backdrop{background:#092e38a1}
 @media(max-width:740px){
  :root{--pad:16px;--radius:13px}
  .wrap{width:calc(100% - 28px)}
- .bar{height:auto;flex-wrap:wrap;gap:0;padding-top:6px}
+ .bar{height:54px;gap:14px}
  .brand{font-size:20px;gap:6px}
  .brand img{width:31px}
- .profile{font-size:13px;gap:8px}
- .demo{display:block;font-size:11px;padding:2px 6px;margin-right:1px}
+ .profile{font-size:13px;gap:5px;flex:none}
+ .demo{font-size:11px;padding:2px 5px;margin-right:1px}
  .avatar{width:28px;height:28px}
  .avatar .ic{width:17px}
- nav{order:3;width:100%;justify-content:space-between;height:46px;gap:4px}
- nav button{flex:1;padding:0;font-size:13px;gap:6px}
+ nav{gap:clamp(12px,3vw,20px)}
+ nav button{padding:0;font-size:13px;gap:5px}
  nav .ic{width:16px}
  h1{font-size:21px}
  h2{font-size:17px}
@@ -254,6 +250,9 @@ dialog::backdrop{background:#092e38a1}
  #toast{bottom:calc(87px + env(safe-area-inset-bottom))}
 }
 @media(max-width:480px){
+ nav .ic,.avatar{display:none}
+ nav{gap:clamp(12px,4vw,18px)}
+ .grand{padding-block:16px}
  .rowForm label:nth-child(-n+2){grid-column:1/-1}
  .lineBody{position:relative}
  .rowForm label:first-child{margin-right:107px}
@@ -263,17 +262,19 @@ dialog::backdrop{background:#092e38a1}
 }
 @media(max-width:405px){
  .status{display:none}
- nav button:last-child{flex:1.15}
  .rowForm{gap:10px}
  .bottom .primary{padding-inline:13px}
  .date input{font-size:15px}
+}
+@media(max-width:374px){
+ .profile .demo{display:none}
 }
 @media(max-width:365px){
  :root{--pad:12px}
  h1{font-size:18px}
  .wrap{width:calc(100% - 18px)}
  .titleRow button{font-size:13px;padding:5px 8px}
- .tools .clean .ic,nav .ic,.date .ic{display:none}
+ .tools .clean .ic,.date .ic{display:none}
  .date input{padding:0 4px}
  .properties,.rowForm{gap:8px}
  .properties select{font-size:14px}
